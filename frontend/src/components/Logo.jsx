@@ -44,7 +44,7 @@ export const Logo = ({ size = "md", className = "" }) => {
           height: s.icon,
           width: "auto",
           imageRendering: "auto",
-          filter: "contrast(1.18) brightness(1.12) saturate(1.1) drop-shadow(0 0 6px rgba(201,162,75,0.45)) drop-shadow(0 0 1px rgba(201,162,75,0.6))",
+          filter: "drop-shadow(0 0 8px rgba(201,162,75,0.35))",
         }}
         className="select-none object-contain"
       />
