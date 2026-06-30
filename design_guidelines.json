@@ -1,0 +1,139 @@
+{
+  "theme_archetype": {
+    "theme": "Dark",
+    "archetype_id": 5,
+    "archetype_name": "Luxury (Premium, Depth, Mystery)",
+    "reasoning": "High-end Indian luxury fashion (Sabyasachi style) requires a cinematic, moody, and expensive feel. Deep black provides the canvas for antique gold and rich textile colors to glow. The design relies on slow pacing, generous negative space, and refined typography."
+  },
+  "colors": {
+    "background": {
+      "primary": "#0A0A0A",
+      "secondary": "#111111",
+      "surface": "#1A1A1A"
+    },
+    "text": {
+      "primary": "#F5F0E6",
+      "secondary": "#8A8A8A",
+      "accent": "#C9A24B"
+    },
+    "accent": {
+      "gold": "#C9A24B",
+      "gold_hover": "#E0B95F",
+      "border": "#2A2A2A"
+    },
+    "guidelines": "Use deep black (#0A0A0A) as the foundational background. Antique gold (#C9A24B) is exclusively for subtle borders, minimal icons, and key active states. Text should be warm ivory (#F5F0E6) for high contrast or charcoal-gray for secondary poetic notes."
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Playfair Display, serif",
+      "weights": ["400", "500", "600"],
+      "usage": "Use for hero text, section titles, and product names. Keep letter spacing tight (tracking-tight) for large headers."
+    },
+    "body": {
+      "font_family": "Jost, sans-serif",
+      "weights": ["300", "400"],
+      "usage": "Use for long-form brand story, product descriptions, and footer links. Generous line height (leading-relaxed)."
+    },
+    "labels": {
+      "font_family": "Jost, sans-serif",
+      "weights": ["300"],
+      "usage": "Use for navigation, overlines, and small metadata. MUST be uppercase with extremely wide letter spacing (tracking-[0.2em] or tracking-widest)."
+    },
+    "font_imports": [
+      "@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Jost:wght@300;400&display=swap');"
+    ]
+  },
+  "spacing_and_layout": {
+    "philosophy": "Digital fashion editorial. The design is typography-led and relies on massive negative space. Products must breathe.",
+    "container_padding": "py-24 md:py-32",
+    "grid_system": "Avoid dense e-commerce grids. Use 'Bento Mode A (Tetris)' for featured collections or 1-2 columns for high-end catalog displays.",
+    "alignment": "Center-align hero and major emotional statements. Left-align functional text and product descriptions.",
+    "borders": "Use 1px solid #2A2A2A or #C9A24B/30 for thin gold line dividers. Use temple-arch shaped border-radius (e.g., rounded-t-full) for featured imagery or footer tops."
+  },
+  "surface_strategies": {
+    "header": "Crystal Glassmorphism on scroll: bg-black/60 backdrop-blur-xl border-b border-white/5. Must start transparent at the top.",
+    "cards": "No standard cards. Use flat, borderless images with text underneath. For any containers, use 1px subtle border (border-white/10).",
+    "buttons": "Minimalist luxury. 1px solid antique gold border, warm ivory text, transparent background. On hover: bg-gold/10."
+  },
+  "components": {
+    "hero": "Full-screen fixed height (h-screen). Absolute positioning for the looping background video. Z-index layering to ensure text is above a bg-black/40 overlay. Center logo and poetic tagline.",
+    "navigation": "Minimalist. Hidden on initial load or completely transparent, fading into glassmorphism on scroll. Thin top bar.",
+    "product_card": "Large image (aspect-[3/4] or 4/5). No borders, no badges. Hover effect: extremely slow scale (duration-1000) inside overflow-hidden container. Title and price below the image.",
+    "filters": "Horizontal minimalist text links, not bulky dropdowns or checkboxes. Active state underlined with gold.",
+    "cta_whatsapp": "Primary action button. Format: 'ENQUIRE ON WHATSAPP'. Use a subtle WhatsApp icon."
+  },
+  "pages": {
+    "Home": {
+      "sections": [
+        "Hero: Looping video background, centered VIBS logo (serif, gold, temple silhouette motif), tagline.",
+        "Brand Story: Editorial layout (large image offset with a flowing text block), poetic copy.",
+        "Featured Collection: Curated showcase of 4 hero sarees, large asymmetrical layout.",
+        "Craftsmanship: Deep dive into weavers, using 'weaver hands' imagery, dark moody aesthetic.",
+        "Footer: Temple-arch top border (rounded-t-[50%]), minimal links, gold icons, wave-line transition."
+      ]
+    },
+    "Shop": {
+      "sections": [
+        "Header: Thin, elegant.",
+        "Filters: Weave type (Banarasi silk, Katan, Georgette, Organza), Color, Occasion.",
+        "Catalog Grid: 2 columns on desktop, massive gap (gap-16). Generous spacing.",
+        "Footer"
+      ]
+    },
+    "Product_Detail": {
+      "sections": [
+        "Gallery: Large sticky main image on left, or full-width scrolling gallery.",
+        "Details (Right): Saree name, fabric story, price, 'Enquire on WhatsApp' CTA, Size Guide.",
+        "Craft Notes: Accordion or elegant text block detailing the zari work."
+      ]
+    },
+    "Admin": {
+      "sections": [
+        "Layout: Clean, strictly functional. Sidebar navigation.",
+        "Products: Table view of sarees, Add/Edit modal.",
+        "Enquiries: Inbox view of WhatsApp leads."
+      ]
+    }
+  },
+  "media_urls": {
+    "hero_video": {
+      "url": "https://cdn.pixabay.com/video/2023/10/22/186105-877717462_large.mp4",
+      "description": "Moody, dark flowing water (Ganga reference) suitable for looping background."
+    },
+    "varanasi_ghats": {
+      "url": "https://images.pexels.com/photos/8112519/pexels-photo-8112519.jpeg",
+      "description": "Varanasi ghats at sunset. Use for brand story or footer background."
+    },
+    "saree_model_1": {
+      "url": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb",
+      "description": "Editorial shot of model in red/blue sari. Use for featured collection."
+    },
+    "saree_model_2": {
+      "url": "https://images.unsplash.com/photo-1572470176170-98fa8abcb741",
+      "description": "Editorial shot of model in white/black sari. Use for shop/catalog."
+    },
+    "weaver_hands": {
+      "url": "https://images.unsplash.com/photo-1597371140946-cfd3dd5a76b9",
+      "description": "Weaver's hands at loom. Use for Craftsmanship/Artisans section."
+    },
+    "gold_silk_texture": {
+      "url": "https://images.pexels.com/photos/4938321/pexels-photo-4938321.jpeg",
+      "description": "Gold silk fabric texture. Use as a subtle background pattern or section divider."
+    }
+  },
+  "testing_attributes": {
+    "instructions": "All interactive and key informational elements MUST include a 'data-testid' attribute in kebab-case. Example: data-testid='whatsapp-enquire-button', data-testid='filter-banarasi-silk'."
+  },
+  "instructions_to_main_agent": [
+    "Implement the UI exclusively using React, Tailwind CSS, and Shadcn UI (where logic is needed, otherwise use raw HTML/Tailwind for editorial sections).",
+    "Do NOT use typical e-commerce standard grids. Think 'Godly website' luxury editorial: massive paddings (py-32), large text for emotional headers, tiny wide-tracked text for metadata.",
+    "The Hero section must have a looping <video> background using the hero_video URL. Implement a black overlay (bg-black/40 or bg-black/50) so the gold/white text remains legible.",
+    "Construct the VIBS logo using HTML/CSS: Serif 'VIBS' in gold, small tracked-out 'SAREE' beneath, and a minimal SVG path for the temple silhouette.",
+    "The Navigation should be extremely minimal. It should appear totally transparent on top and transition to a glassmorphic dark bar (bg-black/80 backdrop-blur-md border-b border-white/5) upon scrolling.",
+    "For the 'Enquire on WhatsApp' CTA, use Shadcn Button but restyle it to have an antique gold border, black bg, and ivory text.",
+    "Use Phosphor Icons (@phosphor-icons/react) for elegant, thin-line icons (like the WhatsApp logo, cart, or menu).",
+    "No traditional checkout flow. The cart/product page just routes the user to a WhatsApp API link with the product details.",
+    "Add 'rounded-t-full' on specific image blocks or the footer top border to mimic the 'temple-arch' motif.",
+    "Ensure all fonts are imported properly and Tailwind config is updated with the custom colors (#0A0A0A, #C9A24B, #F5F0E6)."
+  ]
+}
