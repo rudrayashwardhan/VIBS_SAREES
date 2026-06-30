@@ -29,7 +29,7 @@ export default function Story() {
               The first Banarasi looms are said to have arrived with the Mughal weavers in the sixteenth century — drawn to the city by the river, the silk routes, and a stillness that suited their trade.
             </p>
             <p>
-              Today, the lanes of Madanpura, Lallapura and Alaipura still resound with the soft beat of the pit-loom — a sound that has not changed in four hundred years.
+              Today, the lanes of Varanasi still resound with the soft beat of the pit-loom — a sound that has not changed in four hundred years.
             </p>
           </div>
         </FadeIn>

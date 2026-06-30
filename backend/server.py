@@ -361,7 +361,7 @@ SEED_PRODUCTS = [
         "occasion": "Reception",
         "price": 52000,
         "short_description": "Whisper-light organza with hand-embroidered zardozi.",
-        "fabric_story": "Featherweight Banarasi organza, dyed in unbleached ivory, then patiently embellished with zardozi blossoms by karigars in Madanpura. Meant to drape like mist over the river at dawn.",
+        "fabric_story": "Featherweight Banarasi organza, dyed in unbleached ivory, then patiently embellished with zardozi blossoms by karigars in Varanasi. Meant to drape like mist over the river at dawn.",
         "images": [
             "https://images.unsplash.com/photo-1572470176170-98fa8abcb741?w=1600&q=85",
             "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1600&q=85"

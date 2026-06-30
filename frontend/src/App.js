@@ -1,9 +1,10 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { CartProvider } from "@/lib/cart";
 import { Toaster } from "@/components/ui/sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import MusicPlayer from "@/components/MusicPlayer";
 import Home from "@/pages/Home";
 import Shop from "@/pages/Shop";
 import ProductDetail from "@/pages/ProductDetail";
@@ -11,6 +12,12 @@ import Story from "@/pages/Story";
 import Craft from "@/pages/Craft";
 import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
+
+const MusicGate = () => {
+  const { pathname } = useLocation();
+  if (pathname.startsWith("/admin")) return null;
+  return <MusicPlayer />;
+};
 
 function App() {
   return (
@@ -28,6 +35,7 @@ function App() {
             <Route path="/admin" element={<AdminDashboard />} />
           </Routes>
           <Footer />
+          <MusicGate />
           <Toaster theme="dark" position="bottom-right" />
         </CartProvider>
       </BrowserRouter>

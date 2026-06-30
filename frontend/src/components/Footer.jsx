@@ -58,7 +58,7 @@ export default function Footer() {
           <div>
             <h4 className="label-tracked text-[var(--vibs-gold)] mb-6">Atelier</h4>
             <ul className="space-y-3 text-sm text-[var(--vibs-ivory)]/70">
-              <li>Madanpura, Varanasi</li>
+              <li>Varanasi</li>
               <li>Uttar Pradesh 221001</li>
               <li>By appointment only</li>
             </ul>
@@ -67,7 +67,11 @@ export default function Footer() {
             <h4 className="label-tracked text-[var(--vibs-gold)] mb-6">Contact</h4>
             <ul className="space-y-3 text-sm text-[var(--vibs-ivory)]/70">
               <li>care@vibssaree.in</li>
-              <li>+91 99999 99999</li>
+              <li>
+                <a href="https://wa.me/919451588774" target="_blank" rel="noreferrer" className="hover:text-[var(--vibs-gold)] transition-colors" data-testid="footer-whatsapp-link">
+                  +91 94515 88774
+                </a>
+              </li>
               <li>Tues — Sun, 11am — 7pm</li>
             </ul>
           </div>

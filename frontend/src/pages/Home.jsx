@@ -80,7 +80,7 @@ export default function Home() {
             <div className="gold-line w-24 mb-10" />
             <div className="space-y-6 text-[var(--vibs-ivory)]/75 leading-loose max-w-lg">
               <p>
-                VIBS is rooted in the narrow lanes of Madanpura — where every morning a thousand looms begin to breathe at once,
+                VIBS is rooted in the narrow lanes of Varanasi — where every morning a thousand looms begin to breathe at once,
                 and the air carries the soft percussion of shuttle on warp.
               </p>
               <p>
@@ -155,7 +155,7 @@ export default function Home() {
             </h2>
             <div className="gold-line w-24 mb-10" />
             <p className="text-[var(--vibs-ivory)]/75 leading-loose max-w-lg mb-12">
-              From the dyer in Lallapura to the kadhwa karigar in Madanpura to the finisher who folds the saree in ivory tissue —
+              From the dyer in Varanasi to the kadhwa karigar in Varanasi to the finisher who folds the saree in ivory tissue —
               every VIBS saree is a quiet collaboration between generations of craftsmen whose names rarely leave the lane.
               We name them here.
             </p>
