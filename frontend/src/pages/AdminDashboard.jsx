@@ -18,6 +18,7 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState("products");
   const [products, setProducts] = useState([]);
   const [enquiries, setEnquiries] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [editing, setEditing] = useState(null); // null | "new" | productObj
   const [form, setForm] = useState(empty);
 
@@ -33,12 +34,14 @@ export default function AdminDashboard() {
 
   const loadAll = async () => {
     try {
-      const [pRes, eRes] = await Promise.all([
+      const [pRes, eRes, oRes] = await Promise.all([
         api.get("/products"),
         adminApi().get("/enquiries"),
+        adminApi().get("/orders"),
       ]);
       setProducts(pRes.data);
       setEnquiries(eRes.data);
+      setOrders(oRes.data);
     } catch (err) {
       if (err?.response?.status === 401) {
         localStorage.removeItem("vibs_admin_token");
@@ -99,6 +102,7 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-8">
           <button onClick={() => setTab("products")} data-testid="tab-products" className={`label-tracked ${tab === "products" ? "text-[var(--vibs-gold)]" : "text-[var(--vibs-ivory)]/60"}`}>Products</button>
           <button onClick={() => setTab("enquiries")} data-testid="tab-enquiries" className={`label-tracked ${tab === "enquiries" ? "text-[var(--vibs-gold)]" : "text-[var(--vibs-ivory)]/60"}`}>Enquiries</button>
+          <button onClick={() => setTab("orders")} data-testid="tab-orders" className={`label-tracked ${tab === "orders" ? "text-[var(--vibs-gold)]" : "text-[var(--vibs-ivory)]/60"}`}>Orders</button>
           <button onClick={logout} className="label-tracked text-[var(--vibs-muted)] hover:text-[var(--vibs-gold)] flex items-center gap-2" data-testid="admin-logout">
             <LogOut size={14} /> Logout
           </button>
@@ -193,6 +197,40 @@ export default function AdminDashboard() {
                     </div>
                     <p className="text-sm text-[var(--vibs-ivory)]/70 mb-2">{e.phone} · {e.email}</p>
                     <p className="text-[var(--vibs-ivory)]/80 leading-relaxed">{e.message}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
+        {tab === "orders" && (
+          <>
+            <h1 className="font-serif text-4xl mb-10">Orders ({orders.length})</h1>
+            {orders.length === 0 ? (
+              <p className="text-[var(--vibs-muted)] italic">No orders yet. Add live Razorpay keys to enable payments.</p>
+            ) : (
+              <ul className="space-y-6">
+                {orders.map((o) => (
+                  <li key={o.id} className="border border-[var(--vibs-border)] p-6" data-testid={`order-${o.id}`}>
+                    <div className="flex justify-between items-baseline mb-3">
+                      <div>
+                        <p className="font-serif text-xl">{formatINR(o.amount_inr)}</p>
+                        <p className="text-xs text-[var(--vibs-muted)] mt-1">{o.razorpay_order_id}</p>
+                      </div>
+                      <span className={`label-tracked px-3 py-1 border ${o.status === "paid" ? "text-[var(--vibs-gold)] border-[var(--vibs-gold)]" : o.status === "failed" ? "text-red-400 border-red-400/40" : "text-[var(--vibs-muted)] border-[var(--vibs-border)]"}`}>
+                        {o.status}
+                      </span>
+                    </div>
+                    <p className="text-sm text-[var(--vibs-ivory)]/70">
+                      {o.customer_name || "—"} · {o.customer_email || "—"} · {o.customer_phone || "—"}
+                    </p>
+                    <p className="label-tracked text-[var(--vibs-muted)] mt-3">{new Date(o.created_at).toLocaleString()}</p>
+                    <ul className="mt-4 space-y-1 text-sm text-[var(--vibs-ivory)]/80">
+                      {o.items?.map((it, i) => (
+                        <li key={i}>· {it.name} × {it.qty} — {formatINR(it.price * it.qty)}</li>
+                      ))}
+                    </ul>
                   </li>
                 ))}
               </ul>

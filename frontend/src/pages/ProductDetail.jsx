@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api, buildWhatsAppLink } from "@/lib/api";
 import { useCart } from "@/lib/cart";
+import { startRazorpayCheckout } from "@/lib/razorpay";
 import { toast } from "sonner";
 import FadeIn from "@/components/FadeIn";
 
@@ -36,6 +37,17 @@ export default function ProductDetail() {
   const addToBag = () => {
     addItem(product);
     toast.success(`${product.name} added to your selections.`);
+  };
+
+  const payAndReserve = () => {
+    startRazorpayCheckout({
+      items: [{
+        product_id: product.id,
+        name: product.name,
+        price: product.price,
+        qty: 1,
+      }],
+    });
   };
 
   const images = product.images?.length ? product.images : [];
@@ -86,8 +98,11 @@ export default function ProductDetail() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24z"/></svg>
                   Enquire on WhatsApp
                 </button>
-                <button onClick={addToBag} className="btn-gold w-full" data-testid="add-to-bag-btn">
-                  Add to Selections
+                <button onClick={payAndReserve} className="btn-gold w-full" data-testid="product-pay-reserve-btn">
+                  Pay &amp; Reserve · {formatINR(product.price)}
+                </button>
+                <button onClick={addToBag} className="label-tracked text-[var(--vibs-muted)] hover:text-[var(--vibs-gold)] w-full text-center pt-2" data-testid="add-to-bag-btn">
+                  Add to Selections →
                 </button>
               </div>
 

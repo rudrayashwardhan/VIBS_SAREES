@@ -5,6 +5,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 import secrets
+import razorpay
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
@@ -23,6 +24,15 @@ ADMIN_USER = os.environ.get('ADMIN_USER', 'admin')
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'vibs2026')
 ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN', 'vibs-secret-token-change-me')
 WHATSAPP_NUMBER = os.environ.get('WHATSAPP_NUMBER', '919999999999')
+RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', '')
+RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
+
+razorpay_client = None
+if RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET and not RAZORPAY_KEY_ID.endswith('PLACEHOLDER'):
+    try:
+        razorpay_client = razorpay.Client(auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET))
+    except Exception:
+        razorpay_client = None
 
 app = FastAPI(title="VIBS Saree API")
 api_router = APIRouter(prefix="/api")
@@ -103,6 +113,40 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class OrderItem(BaseModel):
+    product_id: str
+    name: str
+    price: int
+    qty: int
+
+
+class OrderCreateRequest(BaseModel):
+    items: List[OrderItem]
+    customer_name: Optional[str] = ""
+    customer_email: Optional[str] = ""
+    customer_phone: Optional[str] = ""
+
+
+class OrderVerifyRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+class OrderRecord(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    razorpay_order_id: str
+    razorpay_payment_id: Optional[str] = None
+    amount_inr: int
+    status: str  # created | paid | failed
+    items: List[OrderItem] = []
+    customer_name: str = ""
+    customer_email: str = ""
+    customer_phone: str = ""
+    created_at: str = Field(default_factory=now_iso)
+
+
 # -------- Auth --------
 def require_admin(authorization: Optional[str] = Header(None)):
     if not authorization or not authorization.startswith("Bearer "):
@@ -121,7 +165,78 @@ async def root():
 
 @api_router.get("/config")
 async def get_config():
-    return {"whatsapp": WHATSAPP_NUMBER}
+    return {
+        "whatsapp": WHATSAPP_NUMBER,
+        "razorpay_key_id": RAZORPAY_KEY_ID if razorpay_client else "",
+        "razorpay_enabled": razorpay_client is not None,
+    }
+
+
+# -------- Razorpay --------
+@api_router.post("/orders/create")
+async def create_order(body: OrderCreateRequest):
+    if not razorpay_client:
+        raise HTTPException(status_code=503, detail="Payment gateway not configured")
+    if not body.items:
+        raise HTTPException(status_code=400, detail="Cart is empty")
+    amount_inr = sum(i.price * i.qty for i in body.items)
+    amount_paise = amount_inr * 100
+    receipt = f"vibs-{uuid.uuid4().hex[:10]}"
+    try:
+        rz_order = razorpay_client.order.create({
+            "amount": amount_paise,
+            "currency": "INR",
+            "receipt": receipt,
+            "payment_capture": 1,
+        })
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Razorpay error: {e}")
+    record = OrderRecord(
+        razorpay_order_id=rz_order["id"],
+        amount_inr=amount_inr,
+        status="created",
+        items=body.items,
+        customer_name=body.customer_name or "",
+        customer_email=body.customer_email or "",
+        customer_phone=body.customer_phone or "",
+    )
+    await db.orders.insert_one(record.model_dump())
+    return {
+        "order_id": rz_order["id"],
+        "amount_paise": amount_paise,
+        "currency": "INR",
+        "key_id": RAZORPAY_KEY_ID,
+        "receipt": receipt,
+    }
+
+
+@api_router.post("/orders/verify")
+async def verify_order(body: OrderVerifyRequest):
+    if not razorpay_client:
+        raise HTTPException(status_code=503, detail="Payment gateway not configured")
+    try:
+        razorpay_client.utility.verify_payment_signature({
+            "razorpay_order_id": body.razorpay_order_id,
+            "razorpay_payment_id": body.razorpay_payment_id,
+            "razorpay_signature": body.razorpay_signature,
+        })
+    except Exception:
+        await db.orders.update_one(
+            {"razorpay_order_id": body.razorpay_order_id},
+            {"$set": {"status": "failed", "razorpay_payment_id": body.razorpay_payment_id}},
+        )
+        raise HTTPException(status_code=400, detail="Invalid signature")
+    await db.orders.update_one(
+        {"razorpay_order_id": body.razorpay_order_id},
+        {"$set": {"status": "paid", "razorpay_payment_id": body.razorpay_payment_id}},
+    )
+    return {"status": "paid"}
+
+
+@api_router.get("/orders", response_model=List[OrderRecord])
+async def list_orders(_: bool = Depends(require_admin)):
+    docs = await db.orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return docs
 
 
 @api_router.post("/admin/login")

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { X, Minus, Plus } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { api, buildWhatsAppLink } from "@/lib/api";
+import { startRazorpayCheckout } from "@/lib/razorpay";
 
 const formatINR = (n) => `₹ ${n.toLocaleString("en-IN")}`;
 
@@ -21,6 +22,15 @@ export default function CartDrawer() {
     const msg =
       `Namaste VIBS Saree atelier,\n\nI would like to enquire about the following:\n\n${lines.join("\n")}\n\nTotal: ${formatINR(total)}\n\nPlease share availability and next steps.`;
     window.open(buildWhatsAppLink(waNumber, msg), "_blank");
+  };
+
+  const payAndReserve = () => {
+    startRazorpayCheckout({
+      items: items.map((i) => ({
+        product_id: i.id, name: i.name, price: i.price, qty: i.qty,
+      })),
+      onSuccess: () => { clear(); setOpen(false); },
+    });
   };
 
   return (
@@ -96,6 +106,9 @@ export default function CartDrawer() {
               <button onClick={enquire} className="btn-gold-solid w-full" data-testid="whatsapp-enquire-button">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24z"/></svg>
                 Enquire on WhatsApp
+              </button>
+              <button onClick={payAndReserve} className="btn-gold w-full" data-testid="cart-pay-reserve-btn">
+                Pay &amp; Reserve · {formatINR(total)}
               </button>
               <button onClick={clear} className="label-tracked text-[var(--vibs-muted)] hover:text-[var(--vibs-gold)] w-full text-center" data-testid="clear-cart-btn">
                 Clear all
