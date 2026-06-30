@@ -40,7 +40,12 @@ export const Logo = ({ size = "md", className = "" }) => {
         alt=""
         aria-hidden
         draggable="false"
-        style={{ height: s.icon, width: "auto" }}
+        style={{
+          height: s.icon,
+          width: "auto",
+          imageRendering: "auto",
+          filter: "contrast(1.18) brightness(1.12) saturate(1.1) drop-shadow(0 0 6px rgba(201,162,75,0.45)) drop-shadow(0 0 1px rgba(201,162,75,0.6))",
+        }}
         className="select-none object-contain"
       />
     </div>
