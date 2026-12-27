@@ -80,3 +80,22 @@ memory/test_credentials.md
 
 # Mobile development
 android-sdk/
+# Environment secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+**/node_modules/
+# Private credentials
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
