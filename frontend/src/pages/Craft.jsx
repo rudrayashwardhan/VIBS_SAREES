@@ -1,70 +1,137 @@
+import { useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import FadeIn from "@/components/FadeIn";
+import SareeImage from "@/components/SareeImage";
+import { useProducts } from "@/lib/queries";
+import { usePageMeta } from "@/lib/seo";
 
-const KARIGARS = [
+const CRAFT_PILLARS = [
   {
-    name: "Mohammad Ishtiyaq",
-    role: "Master Weaver · Kadhwa",
-    years: 42,
-    quote: "I learned the loom at nine. My grandfather's loom. I have not left it since.",
-    image: "https://images.unsplash.com/photo-1597371140946-cfd3dd5a76b9?w=1200&q=85",
+    overline: "Weave & Structure",
+    title: "The architecture of the drape",
+    body: "From structured Banarasi silks and pure katan to whisper-light organza, georgette, and luminous tissue, the character of a saree begins with how warp and weft meet. Weave density defines both silhouette and presence.",
   },
   {
-    name: "Shabbir Ansari",
-    role: "Naqsha — Pattern Designer",
-    years: 36,
-    quote: "Every saree begins as a drawing on graph paper. Twelve thousand squares for one pallu.",
-    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e1?w=1200&q=85",
+    overline: "Motif & Zari",
+    title: "Ornamentation with restraint",
+    body: "Classic Indian motifs — floral vines, delicate buttis, and richly framed borders and pallus — give every saree its visual rhythm. Fine metallic zari work catches candlelight softly without overwhelming the silk beneath.",
   },
   {
-    name: "Rashida Begum",
-    role: "Zari Finisher",
-    years: 28,
-    quote: "I trim the loose ends. I check every motif. I am the last hand before it leaves us.",
-    image: "https://images.unsplash.com/photo-1610030181087-540017dc9d61?w=1200&q=85",
+    overline: "Occasion & Longevity",
+    title: "Dressing for moments that stay",
+    body: "A cherished saree moves effortlessly from ceremony to memory. Explore our live collection by weave, colour, and occasion, or reach out directly on any product page for personal drape and care guidance.",
   },
 ];
 
 export default function Craft() {
+  const { products } = useProducts();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  const photos = useMemo(() => {
+    const unique = [];
+    products.forEach((p) => {
+      (p.images || []).forEach((url) => {
+        if (url && !unique.some((u) => u.url === url)) {
+          unique.push({ url, name: p.name, productId: p.id });
+        }
+      });
+    });
+    return unique.slice(0, 3);
+  }, [products]);
+
+  usePageMeta({
+    title: "The Craft — VIBS Sarees",
+    description:
+      "Discover the weaves, zari motifs, and drape artistry that define Indian Banarasi sarees at VIBS Sarees.",
+    path: "/craft",
+    image: photos[0]?.url || "",
+    type: "website",
+  });
+
   return (
-    <main data-testid="craft-page" className="bg-[var(--vibs-black)] pt-32">
-      <section className="max-w-[1200px] mx-auto px-6 md:px-12 text-center pb-16">
+    <main id="main-content" tabIndex={-1} data-testid="craft-page" className="bg-[var(--vibs-black)] pt-28 md:pt-32 focus:outline-none">
+      <section className="max-w-[1200px] mx-auto px-5 sm:px-6 md:px-12 text-center py-12 md:py-20">
         <FadeIn>
-          <p className="label-tracked text-[var(--vibs-gold)] mb-6">The Karigars</p>
-          <h1 className="font-serif text-5xl md:text-7xl text-[var(--vibs-ivory)] leading-[1.05]">
-            The hands<br />we owe everything to
+          <p className="label-tracked text-[var(--vibs-gold)] mb-5">The Craft</p>
+          <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl text-[var(--vibs-ivory)] leading-[1.06]">
+            The quiet details<br />that define a saree
           </h1>
-          <div className="gold-divider mx-auto mt-12" />
+          <div className="gold-divider mx-auto mt-10" />
         </FadeIn>
       </section>
 
-      <section className="max-w-[1400px] mx-auto px-6 md:px-12 py-16 space-y-32">
-        {KARIGARS.map((k, idx) => (
-          <FadeIn key={k.name}>
-            <div className={`grid md:grid-cols-12 gap-12 md:gap-20 items-center ${idx % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
-              <div className="md:col-span-6">
-                <div className="aspect-[4/5] overflow-hidden">
-                  <img src={k.image} alt={k.name} className="w-full h-full object-cover" loading="lazy" />
+      <section className="max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 py-12 md:py-16 space-y-24 md:space-y-32">
+        {CRAFT_PILLARS.map((pillar, idx) => {
+          const photo = photos[idx] || photos[0] || null;
+          return (
+            <FadeIn key={pillar.title}>
+              <div
+                className={`grid md:grid-cols-12 gap-10 md:gap-16 lg:gap-20 items-center ${
+                  idx % 2 ? "md:[&>*:first-child]:order-2" : ""
+                }`}
+              >
+                <div className="md:col-span-6">
+                  {photo ? (
+                    <Link to={`/product/${photo.productId}`} className="block group">
+                      <div className="aspect-[4/5] overflow-hidden bg-[var(--vibs-surface)] border border-[var(--vibs-border)]/50 zoom-on-hover">
+                        <SareeImage
+                          src={photo.url}
+                          variant="editorial"
+                          loading={idx === 0 ? "eager" : "lazy"}
+                          fetchPriority={idx === 0 ? "high" : "auto"}
+                          alt={photo.name ? `${photo.name} — ${pillar.overline}` : pillar.overline}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      {photo.name && (
+                        <p className="label-tracked text-[var(--vibs-muted)] mt-4">
+                          Seen in · {photo.name}
+                        </p>
+                      )}
+                    </Link>
+                  ) : (
+                    <div className="aspect-[4/5] border border-[var(--vibs-border)] bg-[var(--vibs-black-2)] flex flex-col items-center justify-center p-10 text-center">
+                      <p className="label-tracked text-[var(--vibs-gold)] mb-4">{pillar.overline}</p>
+                      <div className="gold-line w-16 my-4" />
+                      <p className="font-serif italic text-2xl text-[var(--vibs-ivory)]/80 max-w-xs leading-relaxed">
+                        {pillar.title}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="md:col-span-6">
+                  <p className="label-tracked text-[var(--vibs-gold)] mb-5">{pillar.overline}</p>
+                  <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[var(--vibs-ivory)] leading-[1.12] mb-8">
+                    {pillar.title}
+                  </h2>
+                  <div className="gold-line w-16 mb-8" />
+                  <p className="text-[var(--vibs-ivory)]/75 leading-loose max-w-lg text-sm sm:text-base">
+                    {pillar.body}
+                  </p>
                 </div>
               </div>
-              <div className="md:col-span-6">
-                <p className="label-tracked text-[var(--vibs-gold)] mb-6">{k.role}</p>
-                <h2 className="font-serif text-4xl md:text-5xl text-[var(--vibs-ivory)] mb-4">{k.name}</h2>
-                <p className="label-tracked text-[var(--vibs-muted)] mb-10">{k.years} years on the loom</p>
-                <div className="gold-line w-16 mb-10" />
-                <p className="font-serif italic text-2xl text-[var(--vibs-ivory)]/85 leading-relaxed max-w-lg">
-                  "{k.quote}"
-                </p>
-              </div>
-            </div>
-          </FadeIn>
-        ))}
+            </FadeIn>
+          );
+        })}
       </section>
 
-      <section className="max-w-[1100px] mx-auto px-6 md:px-12 py-32 text-center">
+      <section className="max-w-[1100px] mx-auto px-5 sm:px-6 md:px-12 py-20 md:py-28 text-center">
         <FadeIn>
-          <p className="font-serif italic text-2xl text-[var(--vibs-ivory)]/75 leading-relaxed max-w-2xl mx-auto">
-            Twelve families. Forty karigars. One small lane in Varanasi. Every VIBS saree is a thank-you note to them.
+          <p className="font-serif italic text-xl sm:text-2xl text-[var(--vibs-ivory)]/80 leading-relaxed max-w-2xl mx-auto">
+            Explore our current sarees to experience each weave and palette up close.
           </p>
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link to="/shop" className="btn-gold-solid inline-flex" data-testid="craft-shop-cta">
+              Discover the Collection
+            </Link>
+            <Link to="/story" className="btn-gold inline-flex">
+              Read Our Heritage
+            </Link>
+          </div>
         </FadeIn>
       </section>
     </main>

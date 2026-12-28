@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Jost:wght@300;400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -12,7 +10,24 @@
   --vibs-gold: #C9A24B;
   --vibs-gold-hover: #E0B95F;
   --vibs-ivory: #F5F0E6;
-  --vibs-muted: #8A8A8A;
+  --vibs-muted: #9A958C;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Unified layering hierarchy */
+  --z-base: 10;
+  --z-floating: 30;
+  --z-nav: 40;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --z-skip-link: 100;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -24,6 +39,29 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  overflow-x: clip;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 ::selection {
@@ -65,6 +103,38 @@ body {
 @layer base {
   * { @apply border-border; }
   body { @apply bg-background text-foreground; }
+
+  :focus-visible {
+    outline: 2px solid var(--vibs-gold);
+    outline-offset: 2px;
+  }
+
+  :focus,
+  :target {
+    scroll-margin-top: 96px;
+    scroll-margin-bottom: 96px;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: var(--z-skip-link);
+  padding: 0.75rem 1.25rem;
+  background: var(--vibs-black);
+  color: var(--vibs-gold);
+  border: 1px solid var(--vibs-gold);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+  transition: transform 180ms var(--ease-out);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
 @layer components {
@@ -91,7 +161,8 @@ body {
   }
 
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-3 px-8 py-4 border transition-all duration-500;
+    @apply inline-flex items-center justify-center gap-3 px-8 py-4 border;
+    min-height: 44px;
     border-color: var(--vibs-gold);
     color: var(--vibs-ivory);
     background: transparent;
@@ -100,15 +171,21 @@ body {
     letter-spacing: 0.28em;
     font-size: 0.72rem;
     font-weight: 400;
+    transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out), transform 140ms var(--ease-out);
   }
-  .btn-gold:hover {
-    background: rgba(201,162,75,0.08);
-    color: var(--vibs-gold-hover);
-    border-color: var(--vibs-gold-hover);
+  .btn-gold:active:not(:disabled) {
+    transform: scale(0.98);
+    background: rgba(201,162,75,0.12);
+  }
+  .btn-gold:disabled,
+  .btn-gold-solid:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .btn-gold-solid {
-    @apply inline-flex items-center justify-center gap-3 px-8 py-4 transition-all duration-500;
+    @apply inline-flex items-center justify-center gap-3 px-8 py-4;
+    min-height: 44px;
     background: var(--vibs-gold);
     color: var(--vibs-black);
     font-family: 'Jost', sans-serif;
@@ -116,13 +193,28 @@ body {
     letter-spacing: 0.28em;
     font-size: 0.72rem;
     font-weight: 500;
+    transition: background-color 200ms var(--ease-out), transform 140ms var(--ease-out);
   }
-  .btn-gold-solid:hover { background: var(--vibs-gold-hover); }
+  .btn-gold-solid:active:not(:disabled) {
+    transform: scale(0.98);
+    background: var(--vibs-gold-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-gold:hover {
+      background: rgba(201,162,75,0.08);
+      color: var(--vibs-gold-hover);
+      border-color: var(--vibs-gold-hover);
+    }
+    .btn-gold-solid:hover {
+      background: var(--vibs-gold-hover);
+    }
+  }
 
   .fade-up {
     opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 1.2s ease, transform 1.2s ease;
+    transform: translateY(16px);
+    transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
   }
   .fade-up.in-view { opacity: 1; transform: translateY(0); }
 }
@@ -138,11 +230,38 @@ body {
   background: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.7) 100%);
 }
 
-/* slow image hover zoom */
+/* Dynamic viewport utilities with safe 100vh fallbacks */
+.h-hero {
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+}
+
+.h-dvh-full {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.min-h-dvh {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* slow image hover zoom (desktop fine pointers only) */
 .zoom-on-hover img {
   transition: transform 1800ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.zoom-on-hover:hover img { transform: scale(1.06); }
+@media (hover: hover) and (pointer: fine) {
+  .zoom-on-hover:hover img { transform: scale(1.06); }
+}
 
 /* SVG wave between sections */
 .wave-divider {
@@ -152,4 +271,47 @@ body {
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100% 100%;
+}
+
+/* Reduced motion: remove spatial movement & looping animations while keeping subtle feedback */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .fade-up {
+    transform: none;
+    transition: opacity 200ms ease;
+  }
+
+  .fade-up.in-view {
+    transform: none;
+  }
+
+  .zoom-on-hover img,
+  .zoom-on-hover:hover img,
+  .group:hover img {
+    transform: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  .btn-gold:active:not(:disabled),
+  .btn-gold-solid:active:not(:disabled) {
+    transform: none;
+  }
+
+  .skip-link {
+    transition: none;
+  }
+
+  [data-testid="cart-drawer"],
+  [data-testid="cart-backdrop"],
+  [data-testid="lightbox-image"] {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

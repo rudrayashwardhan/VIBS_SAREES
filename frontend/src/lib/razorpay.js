@@ -11,8 +11,21 @@ const loadRazorpayScript = () => {
   scriptLoading = new Promise((resolve) => {
     const s = document.createElement("script");
     s.src = SCRIPT_URL;
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
+    s.async = true;
+    s.onload = () => {
+      if (window.Razorpay) {
+        resolve(true);
+      } else {
+        scriptLoading = null;
+        s.remove();
+        resolve(false);
+      }
+    };
+    s.onerror = () => {
+      scriptLoading = null;
+      s.remove();
+      resolve(false);
+    };
     document.body.appendChild(s);
   });
   return scriptLoading;

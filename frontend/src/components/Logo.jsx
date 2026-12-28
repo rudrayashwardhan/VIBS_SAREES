@@ -1,7 +1,7 @@
 // VIBS logo: gold serif "VIBS" + tracked "SAREE" + the user's exact temple+wave mark
 // (transparent PNG so it renders cleanly over any background).
 
-const TEMPLE_PNG = "https://customer-assets.emergentagent.com/job_kashi-edit/artifacts/bypnj9po_vibs_temple_icon_transparent.png";
+const TEMPLE_PNG = `${process.env.PUBLIC_URL || ""}/assets/vibs-temple-icon.png`;
 
 const SIZES = {
   sm: { v: "text-2xl", s: "text-[8px]", icon: 36 },
